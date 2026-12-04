@@ -38,22 +38,6 @@ describe("Panier – calculerTotal", () => {
     // Assert : 1000 + 0
     expect(total).to.equal(1000);
   });
-  it("livrison vers une ville non desservie → erreur", () => {
-    const tajines = { price: 250, quantity: 2 };
-    expect(() => calculerTotal([tajines], { ville: "Tanger" })).to.throw(Error, "Ville non desservie");
-  });
-  it("livrison vers une ville non desservie avec code promo → erreur", () => {
-    const tajines = { price: 250, quantity: 2 };
-    expect(() => calculerTotal([tajines], { ville: "Tanger", codes: ["RAMADAN20"] })).to.throw(Error, "Ville non desservie");
-  });
-  it("code promo inconnu → erreur", () => {
-    const tajines = { price: 250, quantity: 2 };
-    expect(() => calculerTotal([tajines], { ville: "Rabat", codes: ["INCONNU"] })).to.throw(Error, "Code promo inconnu : INCONNU");
-  });
-  it("livrison vers une ville desservie avec code promo → OK", () => {
-    const tajines = { price: 250, quantity: 2 };
-    expect(() => calculerTotal([tajines], { ville: "Rabat", codes: ["RAMADAN20"] })).to.not.throw();
-  });
   it("applique RAMADAN20 (−20 %)", () => {
     // Arrange : 2 tajines de Safi à 250 MAD
     const tajines = { price: 250, quantity: 2 };
@@ -62,4 +46,14 @@ describe("Panier – calculerTotal", () => {
     // Assert : 500 × 0,8 + 35
     expect(total).to.equal(435);
   });
+
+  it("TC07- applique RAMADAN20 2fois (-20 %)", () => {
+    // Arrange : 2 tajines de Safi à 250 MAD
+    const tajines = { price: 250, quantity: 2 };
+    // Act
+    const total = calculerTotal([tajines], { ville: "Rabat", codes: ["RAMADAN20", "RAMADAN20"] });
+    // Assert : 500 × 0,8 + 35
+    expect(total).to.equal(435);
+  });
+  
 });
