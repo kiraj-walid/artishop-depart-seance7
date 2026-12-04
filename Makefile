@@ -37,7 +37,7 @@ endif
  
 # Partie A : toutes les cibles « actions » sont déclarées .PHONY
 .PHONY: help install start dev test check health package \
-        start-bg stop restart status ci clean distclean
+        start-bg stop restart status ci clean distclean test-unit test-integration coverage
  
 # ---------------------------------------------------------------------
 # Partie F (bonus) : aide générée automatiquement à partir des commentaires « ## »
@@ -78,6 +78,13 @@ check: test ## Alias de test (nom standard GNU)
 health: ## Vérifie que le serveur répond (il doit être lancé)
 	@curl -fsS $(URL)/health && echo "" || \
 		(echo "ArtiShop ne répond pas sur $(URL)" && exit 1)
+
+test-unit: node_modules ## Lance les tests unitaires
+	$(NPM) run test-unit
+test-integration: node_modules ## Lance les tests d'intégration
+	$(NPM) run test-integration
+coverage: node_modules ## Lance les tests et affiche le rapport de couverture
+	$(NPM) run coverage
  
 # ---------------------------------------------------------------------
 # Partie D : livrable
@@ -85,7 +92,7 @@ health: ## Vérifie que le serveur répond (il doit être lancé)
 #   « | $(DIST) » : dépendance d'ordre. Le dossier doit exister,
 #   mais sa date ne déclenche pas de reconstruction.
 # ---------------------------------------------------------------------
-package: $(ARCHIVE) ## Crée l'archive de livraison dans dist/
+package: test $(ARCHIVE) ## Crée l'archive de livraison dans dist/
  
 $(ARCHIVE): $(SRC) package.json package-lock.json README.md | $(DIST)
 	tar -czf $@ src public package.json package-lock.json README.md
